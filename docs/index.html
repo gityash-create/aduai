@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduAI – AI Content Generator for Educators</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; }
+    .tab-btn.active { background: #4F46E5; color: #fff; }
+    .page { display: none; }
+    .page.active { display: block; }
+    #diagram-output svg { max-width: 100%; height: auto; }
+    .spinner { border: 3px solid #e5e7eb; border-top-color: #4F46E5; border-radius: 50%; width: 36px; height: 36px; animation: spin 0.7s linear infinite; margin: auto; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .progress-bar div { transition: width 0.5s; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+<!-- NAVBAR -->
+<nav class="bg-white border-b sticky top-0 z-50 shadow-sm">
+  <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+    <span class="text-xl font-bold text-indigo-700 flex items-center gap-2">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      EduAI
+    </span>
+    <div class="flex gap-2 flex-wrap">
+      <button onclick="showPage('home')" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium transition bg-gray-100 text-gray-700 hover:bg-indigo-50" id="btn-home">Home</button>
+      <button onclick="showPage('infographic')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition bg-gray-100 text-gray-700 hover:bg-indigo-50" id="btn-infographic">Infographic</button>
+      <button onclick="showPage('diagram')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition bg-gray-100 text-gray-700 hover:bg-indigo-50" id="btn-diagram">Diagram</button>
+      <button onclick="showPage('video')" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium transition bg-gray-100 text-gray-700 hover:bg-indigo-50" id="btn-video">Video</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <section class="bg-gradient-to-br from-indigo-600 to-purple-700 text-white py-24 px-6 text-center">
+    <h1 class="text-5xl font-bold mb-4">AI Content Generator</h1>
+    <p class="text-xl text-indigo-100 mb-10 max-w-2xl mx-auto">Designed for teachers. Create infographics, diagrams, and intro videos for your classroom — completely free.</p>
+    <div class="flex gap-4 justify-center flex-wrap">
+      <button onclick="showPage('infographic')" class="bg-white text-indigo-700 font-semibold px-8 py-3 rounded-lg hover:bg-indigo-50 transition">Generate Infographic</button>
+      <button onclick="showPage('diagram')" class="border border-white text-white font-semibold px-8 py-3 rounded-lg hover:bg-white/10 transition">Generate Diagram</button>
+      <button onclick="showPage('video')" class="border border-white text-white font-semibold px-8 py-3 rounded-lg hover:bg-white/10 transition">Generate Video</button>
+    </div>
+  </section>
+
+  <section class="py-20 px-6 max-w-5xl mx-auto">
+    <h2 class="text-3xl font-bold text-center mb-12">Everything you need in one place</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-8">
+      <div class="bg-white rounded-xl shadow p-6 cursor-pointer hover:shadow-md transition" onclick="showPage('infographic')">
+        <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        </div>
+        <h3 class="font-semibold text-lg mb-2">AI Infographics</h3>
+        <p class="text-gray-500 text-sm">Generate vivid visual infographics for any topic, subject, or grade level instantly.</p>
+      </div>
+      <div class="bg-white rounded-xl shadow p-6 cursor-pointer hover:shadow-md transition" onclick="showPage('diagram')">
+        <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+        </div>
+        <h3 class="font-semibold text-lg mb-2">Smart Diagrams</h3>
+        <p class="text-gray-500 text-sm">Flowcharts, mind maps, timelines and more — sharp vector diagrams powered by Mermaid.js.</p>
+      </div>
+      <div class="bg-white rounded-xl shadow p-6 cursor-pointer hover:shadow-md transition" onclick="showPage('video')">
+        <div class="w-12 h-12 bg-pink-100 rounded-xl flex items-center justify-center mb-4">
+          <svg class="w-6 h-6 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        </div>
+        <h3 class="font-semibold text-lg mb-2">AI Video Scripts</h3>
+        <p class="text-gray-500 text-sm">Generate narrated chapter intro videos with AI-written scripts and voice synthesis.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="text-center py-8 text-gray-400 text-sm border-t">
+    © 2025 EduAI — AI Content Generator for Educators · Built with free-tier APIs · No login required
+  </footer>
+</div>
+
+<!-- INFOGRAPHIC PAGE -->
+<div id="page-infographic" class="page">
+  <main class="max-w-3xl mx-auto px-6 py-12">
+    <h1 class="text-3xl font-bold mb-2">Generate Infographic</h1>
+    <p class="text-gray-500 mb-8">Fill in the details to create an AI-generated educational visual.</p>
+
+    <form id="infographic-form" class="bg-white rounded-xl shadow p-8 flex flex-col gap-5">
+      <div>
+        <label class="block text-sm font-medium mb-1">Subject</label>
+        <select id="inf-subject" required class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="">Select subject</option>
+          <option>Mathematics</option><option>Science</option><option>History</option>
+          <option>Geography</option><option>English</option><option>Biology</option>
+          <option>Chemistry</option><option>Physics</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Grade Level</label>
+        <select id="inf-grade" required class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="">Select grade</option>
+          <option>Grade 1–3</option><option>Grade 4–6</option><option>Grade 7–9</option>
+          <option>Grade 10–12</option><option>College</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Topic</label>
+        <input id="inf-topic" required type="text" placeholder="e.g. Photosynthesis, World War II, Fractions"
+          class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <button type="submit" id="inf-btn"
+        class="bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-indigo-700 transition disabled:opacity-50">
+        Generate Infographic
+      </button>
+      <p id="inf-error" class="text-red-500 text-sm hidden"></p>
+    </form>
+
+    <div id="inf-loading" class="hidden mt-10 text-center">
+      <div class="spinner mb-4"></div>
+      <p class="text-gray-500 text-sm">Generating your infographic… this takes about 10 seconds.</p>
+    </div>
+
+    <div id="inf-result" class="hidden mt-10">
+      <h2 class="text-xl font-semibold mb-4">Your Infographic</h2>
+      <img id="inf-image" src="" alt="Generated infographic" class="rounded-xl shadow w-full" />
+      <div class="flex gap-3 mt-4">
+        <a id="inf-download" href="#" download
+          class="bg-indigo-600 text-white px-6 py-2 rounded-lg hover:bg-indigo-700 transition text-sm font-medium">
+          Download
+        </a>
+        <button onclick="generateAnotherInfographic()"
+          class="border border-indigo-500 text-indigo-600 px-6 py-2 rounded-lg hover:bg-indigo-50 transition text-sm font-medium">
+          Generate Another
+        </button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- DIAGRAM PAGE -->
+<div id="page-diagram" class="page">
+  <main class="max-w-6xl mx-auto px-6 py-12">
+    <h1 class="text-3xl font-bold mb-2">Diagram Generator</h1>
+    <p class="text-gray-500 mb-8">Generate sharp, editable educational diagrams powered by <span class="text-indigo-600 font-medium">Mermaid.js</span> — completely free.</p>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+      <div>
+        <form id="diagram-form" class="bg-white rounded-xl shadow p-8 flex flex-col gap-5">
+          <div>
+            <label class="block text-sm font-medium mb-1">Subject</label>
+            <select id="dia-subject" required class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">Select subject</option>
+              <option>Mathematics</option><option>Science</option><option>History</option>
+              <option>Geography</option><option>English</option><option>Biology</option>
+              <option>Chemistry</option><option>Physics</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Grade Level</label>
+            <select id="dia-grade" required class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="">Select grade</option>
+              <option>Grade 1–3</option><option>Grade 4–6</option><option>Grade 7–9</option>
+              <option>Grade 10–12</option><option>College</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Topic</label>
+            <input id="dia-topic" required type="text" placeholder="e.g. Photosynthesis, World War II"
+              class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Diagram Type</label>
+            <div class="grid grid-cols-2 gap-2" id="diagram-type-grid">
+              <button type="button" onclick="selectDiagramType('flowchart',this)" class="dia-type-btn selected text-left px-3 py-2 rounded-lg border border-indigo-500 bg-indigo-50 text-indigo-700 text-sm">
+                <span class="font-medium">Flowchart</span><span class="block text-xs text-gray-400">Process or relationships</span>
+              </button>
+              <button type="button" onclick="selectDiagramType('mindmap',this)" class="dia-type-btn text-left px-3 py-2 rounded-lg border border-gray-200 text-sm hover:border-gray-300">
+                <span class="font-medium">Mind Map</span><span class="block text-xs text-gray-400">Central concept with branches</span>
+              </button>
+              <button type="button" onclick="selectDiagramType('timeline',this)" class="dia-type-btn text-left px-3 py-2 rounded-lg border border-gray-200 text-sm hover:border-gray-300">
+                <span class="font-medium">Timeline</span><span class="block text-xs text-gray-400">Chronological events</span>
+              </button>
+              <button type="button" onclick="selectDiagramType('cycle',this)" class="dia-type-btn text-left px-3 py-2 rounded-lg border border-gray-200 text-sm hover:border-gray-300">
+                <span class="font-medium">Cycle</span><span class="block text-xs text-gray-400">Repeating process</span>
+              </button>
+              <button type="button" onclick="selectDiagramType('hierarchy',this)" class="dia-type-btn text-left px-3 py-2 rounded-lg border border-gray-200 text-sm hover:border-gray-300">
+                <span class="font-medium">Hierarchy</span><span class="block text-xs text-gray-400">Classification tree</span>
+              </button>
+              <button type="button" onclick="selectDiagramType('comparison',this)" class="dia-type-btn text-left px-3 py-2 rounded-lg border border-gray-200 text-sm hover:border-gray-300">
+                <span class="font-medium">Comparison</span><span class="block text-xs text-gray-400">Side-by-side concepts</span>
+              </button>
+            </div>
+          </div>
+          <button type="submit" id="dia-btn"
+            class="bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-indigo-700 transition">
+            Generate Diagram
+          </button>
+          <p id="dia-error" class="text-red-500 text-sm hidden"></p>
+        </form>
+
+        <div id="dia-code-box" class="hidden mt-6">
+          <label class="text-sm font-medium text-gray-700 block mb-2">Edit Diagram Code (live preview)</label>
+          <textarea id="dia-code" rows="8"
+            class="w-full border rounded-lg px-3 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+            oninput="renderDiagram()"></textarea>
+          <p class="text-xs text-gray-400 mt-1">Edit above — diagram updates live.</p>
+        </div>
+      </div>
+
+      <div>
+        <div id="dia-placeholder" class="bg-gray-50 rounded-xl border-2 border-dashed border-gray-200 flex flex-col items-center justify-center min-h-80 text-center p-8">
+          <p class="text-gray-400 text-sm">Your diagram will appear here.</p>
+          <p class="text-gray-300 text-xs mt-1">Fill in the form and click Generate.</p>
+        </div>
+        <div id="dia-result" class="hidden bg-white rounded-xl shadow p-6">
+          <h2 class="font-semibold text-lg mb-4" id="dia-title">Diagram</h2>
+          <div id="diagram-output" class="overflow-auto flex justify-center items-start min-h-48"></div>
+          <div class="flex gap-3 mt-6">
+            <button onclick="downloadDiagramSVG()"
+              class="flex-1 border border-indigo-500 text-indigo-600 font-medium py-2 rounded-lg hover:bg-indigo-50 transition text-sm">
+              Download SVG
+            </button>
+            <button onclick="downloadDiagramPNG()"
+              class="flex-1 bg-indigo-600 text-white font-medium py-2 rounded-lg hover:bg-indigo-700 transition text-sm">
+              Download PNG
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- VIDEO PAGE -->
+<div id="page-video" class="page">
+  <main class="max-w-6xl mx-auto px-6 py-12">
+    <h1 class="text-3xl font-bold mb-2">Video Generator</h1>
+    <p class="text-gray-500 mb-8">AI writes the script · Browser narrates with speech synthesis · Completely free.</p>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+      <div>
+        <form id="video-form" class="bg-white rounded-xl shadow p-8 flex flex-col gap-5">
+          <div>
+            <label class="block text-sm font-medium mb-1">Subject</label>
+            <select id="vid-subject" required class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500">
+              <option value="">Select subject</option>
+              <option>Mathematics</option><option>Science</option><option>History</option>
+              <option>Geography</option><option>English</option><option>Biology</option>
+              <option>Chemistry</option><option>Physics</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Grade Level</label>
+            <select id="vid-grade" required class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500">
+              <option value="">Select grade</option>
+              <option>Grade 1–3</option><option>Grade 4–6</option><option>Grade 7–9</option>
+              <option>Grade 10–12</option><option>College</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Topic</label>
+            <input id="vid-topic" required type="text" placeholder="e.g. The Water Cycle, Newton's Laws"
+              class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+          </div>
+          <label class="flex items-center gap-2 text-sm text-gray-600 cursor-pointer">
+            <input type="checkbox" id="vid-speech" checked class="accent-purple-600" />
+            Enable voice narration (Web Speech API)
+          </label>
+          <button type="submit" id="vid-btn"
+            class="bg-purple-600 text-white font-semibold py-3 rounded-lg hover:bg-purple-700 transition">
+            Generate Video
+          </button>
+          <p id="vid-error" class="text-red-500 text-sm hidden"></p>
+        </form>
+
+        <!-- Script sections -->
+        <div id="vid-script-box" class="hidden mt-6 bg-white rounded-xl shadow p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-semibold">Script Sections</h2>
+            <button onclick="downloadScript()" class="text-xs text-purple-600 hover:underline flex items-center gap-1">
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Download script
+            </button>
+          </div>
+          <div id="vid-sections" class="flex flex-col gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Player -->
+      <div>
+        <div id="vid-placeholder" class="bg-gray-50 rounded-xl border-2 border-dashed border-gray-200 aspect-video flex flex-col items-center justify-center text-center p-8">
+          <p class="text-gray-400 text-sm">Your video player will appear here.</p>
+          <p class="text-gray-300 text-xs mt-1">Fill in the form and click Generate.</p>
+        </div>
+        <div id="vid-player" class="hidden bg-white rounded-xl shadow overflow-hidden">
+          <div class="bg-gray-900 aspect-video relative flex flex-col items-center justify-center text-white text-center px-8" id="vid-display">
+            <p class="text-lg font-semibold mb-2" id="vid-section-title"></p>
+            <p class="text-sm text-gray-300 leading-relaxed" id="vid-section-text"></p>
+            <div class="absolute top-3 right-3 bg-black/50 text-white text-xs px-2 py-1 rounded-full" id="vid-counter"></div>
+          </div>
+          <!-- Progress bar -->
+          <div class="flex" id="vid-progress-bar"></div>
+          <!-- Controls -->
+          <div class="p-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <button onclick="vidPrev()" class="p-2 rounded-full hover:bg-gray-100 transition" id="vid-prev">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
+              </button>
+              <button onclick="vidPlayPause()" class="p-3 bg-purple-600 text-white rounded-full hover:bg-purple-700 transition" id="vid-playpause">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" id="vid-play-icon"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </button>
+              <button onclick="vidNext()" class="p-2 rounded-full hover:bg-gray-100 transition" id="vid-next">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+            <div class="text-right">
+              <p class="text-xs font-medium text-gray-700" id="vid-title-label"></p>
+              <p class="text-xs text-gray-400" id="vid-duration-label"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ── PAGE NAVIGATION ──────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active','bg-indigo-600','text-white'));
+  document.getElementById('page-' + name).classList.add('active');
+  const btn = document.getElementById('btn-' + name);
+  if (btn) { btn.classList.add('active','bg-indigo-600','text-white'); btn.classList.remove('bg-gray-100','text-gray-700'); }
+}
+
+// ── INFOGRAPHIC ──────────────────────────────────────────────────
+mermaid.initialize({ startOnLoad: false, theme: 'default', themeVariables: { primaryColor:'#4F46E5', primaryTextColor:'#fff', primaryBorderColor:'#4338CA', lineColor:'#6B7280', secondaryColor:'#EEF2FF' } });
+
+document.getElementById('infographic-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const subject = document.getElementById('inf-subject').value;
+  const grade   = document.getElementById('inf-grade').value;
+  const topic   = document.getElementById('inf-topic').value;
+
+  document.getElementById('inf-btn').disabled = true;
+  document.getElementById('inf-btn').textContent = 'Generating...';
+  document.getElementById('inf-error').classList.add('hidden');
+  document.getElementById('inf-result').classList.add('hidden');
+  document.getElementById('inf-loading').classList.remove('hidden');
+
+  const prompt = encodeURIComponent(`Educational infographic for ${grade} students about ${topic} in ${subject}. Clean, colorful, well labeled diagram with icons and sections.`);
+  const url = `https://image.pollinations.ai/prompt/${prompt}?width=1024&height=768&nologo=true&seed=${Date.now()}`;
+
+  // Preload the image
+  const img = new Image();
+  img.onload = function() {
+    document.getElementById('inf-loading').classList.add('hidden');
+    document.getElementById('inf-image').src = url;
+    document.getElementById('inf-download').href = url;
+    document.getElementById('inf-download').download = `${topic.replace(/\s+/g,'_')}_infographic.jpg`;
+    document.getElementById('inf-result').classList.remove('hidden');
+    document.getElementById('inf-btn').disabled = false;
+    document.getElementById('inf-btn').textContent = 'Generate Infographic';
+  };
+  img.onerror = function() {
+    document.getElementById('inf-loading').classList.add('hidden');
+    document.getElementById('inf-error').textContent = 'Failed to generate. Please try again.';
+    document.getElementById('inf-error').classList.remove('hidden');
+    document.getElementById('inf-btn').disabled = false;
+    document.getElementById('inf-btn').textContent = 'Generate Infographic';
+  };
+  img.src = url;
+});
+
+function generateAnotherInfographic() {
+  document.getElementById('inf-result').classList.add('hidden');
+  document.getElementById('inf-topic').value = '';
+  document.getElementById('inf-topic').focus();
+}
+
+// ── DIAGRAM ──────────────────────────────────────────────────────
+let selectedDiagramType = 'flowchart';
+
+function selectDiagramType(type, btn) {
+  selectedDiagramType = type;
+  document.querySelectorAll('.dia-type-btn').forEach(b => {
+    b.classList.remove('selected','border-indigo-500','bg-indigo-50','text-indigo-700');
+    b.classList.add('border-gray-200');
+  });
+  btn.classList.add('selected','border-indigo-500','bg-indigo-50','text-indigo-700');
+  btn.classList.remove('border-gray-200');
+}
+
+const diagramTemplates = {
+  flowchart: (topic) => `flowchart TD\n    A[${topic}] --> B[Key Concept 1]\n    A --> C[Key Concept 2]\n    A --> D[Key Concept 3]\n    B --> E[Detail A]\n    C --> F[Detail B]\n    D --> G[Detail C]`,
+  mindmap:   (topic) => `mindmap\n  root((${topic}))\n    Origin\n      Cause 1\n      Cause 2\n    Key Facts\n      Fact 1\n      Fact 2\n    Impact\n      Effect 1\n      Effect 2`,
+  timeline:  (topic) => `timeline\n    title ${topic} Timeline\n    section Early Phase\n      Event 1 : Description\n      Event 2 : Description\n    section Middle Phase\n      Event 3 : Description\n    section Recent Phase\n      Event 4 : Description`,
+  cycle:     (topic) => `flowchart LR\n    A([Start: ${topic}]) --> B[Step 1]\n    B --> C[Step 2]\n    C --> D[Step 3]\n    D --> E[Step 4]\n    E --> A`,
+  hierarchy: (topic) => `flowchart TD\n    A[${topic}]\n    A --> B[Category 1]\n    A --> C[Category 2]\n    A --> D[Category 3]\n    B --> B1[Sub 1] & B2[Sub 2]\n    C --> C1[Sub 1] & C2[Sub 2]\n    D --> D1[Sub 1] & D2[Sub 2]`,
+  comparison:(topic) => `flowchart LR\n    subgraph X [Concept A]\n      A1[Feature 1]\n      A2[Feature 2]\n      A3[Feature 3]\n    end\n    subgraph Y [Concept B]\n      B1[Feature 1]\n      B2[Feature 2]\n      B3[Feature 3]\n    end\n    X <-->|${topic}| Y`,
+};
+
+document.getElementById('diagram-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const topic = document.getElementById('dia-topic').value;
+  const subject = document.getElementById('dia-subject').value;
+  const code = diagramTemplates[selectedDiagramType](topic);
+  document.getElementById('dia-code').value = code;
+  document.getElementById('dia-code-box').classList.remove('hidden');
+  document.getElementById('dia-title').textContent = `${topic} — ${selectedDiagramType.charAt(0).toUpperCase()+selectedDiagramType.slice(1)}`;
+  document.getElementById('dia-placeholder').classList.add('hidden');
+  document.getElementById('dia-result').classList.remove('hidden');
+  renderDiagram();
+});
+
+let renderTimer;
+function renderDiagram() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(async () => {
+    const code = document.getElementById('dia-code').value;
+    const out = document.getElementById('diagram-output');
+    try {
+      const id = 'mermaid-' + Date.now();
+      const { svg } = await mermaid.render(id, code);
+      out.innerHTML = svg;
+    } catch {
+      out.innerHTML = '<p class="text-red-500 text-sm">Invalid diagram syntax.</p>';
+    }
+  }, 300);
+}
+
+function downloadDiagramSVG() {
+  const svg = document.getElementById('diagram-output').innerHTML;
+  if (!svg) return;
+  const blob = new Blob([svg], { type: 'image/svg+xml' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (document.getElementById('dia-topic').value || 'diagram').replace(/\s+/g,'_') + '.svg';
+  a.click();
+}
+
+function downloadDiagramPNG() {
+  const svgEl = document.getElementById('diagram-output').querySelector('svg');
+  if (!svgEl) return;
+  const canvas = document.createElement('canvas');
+  const scale = 2;
+  canvas.width  = svgEl.clientWidth  * scale;
+  canvas.height = svgEl.clientHeight * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+  const img = new Image();
+  const blob = new Blob([svgEl.outerHTML], { type: 'image/svg+xml' });
+  img.src = URL.createObjectURL(blob);
+  img.onload = () => {
+    ctx.drawImage(img, 0, 0);
+    const a = document.createElement('a');
+    a.download = (document.getElementById('dia-topic').value || 'diagram').replace(/\s+/g,'_') + '.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  };
+}
+
+// ── VIDEO ────────────────────────────────────────────────────────
+let vidSections = [], vidCurrent = 0, vidPlaying = false;
+
+function buildScript(subject, grade, topic) {
+  return {
+    title: `Introduction to ${topic}`,
+    duration: '3–4 minutes',
+    sections: [
+      { heading: 'Welcome', narration: `Welcome to this lesson on ${topic} in ${subject}. This video is designed for ${grade} students. Let us explore the key ideas together.` },
+      { heading: `What is ${topic}?`, narration: `${topic} is an important concept in ${subject}. It helps us understand how the world works. Scientists and educators have studied it for many years.` },
+      { heading: 'Key Concepts', narration: `There are several important things to know about ${topic}. First, it is connected to many real-world situations. Second, it builds on ideas you have already learned in ${subject}.` },
+      { heading: 'Real World Examples', narration: `We can see ${topic} all around us in daily life. From nature to technology, its effects are visible everywhere. Recognising these examples makes the concept easier to understand.` },
+      { heading: 'Summary', narration: `Today we explored ${topic} in ${subject}. We covered the key ideas, important concepts, and real-world examples. Keep practising and asking questions!` },
+    ]
+  };
+}
+
+document.getElementById('video-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  stopSpeech();
+  const subject = document.getElementById('vid-subject').value;
+  const grade   = document.getElementById('vid-grade').value;
+  const topic   = document.getElementById('vid-topic').value;
+
+  const data = buildScript(subject, grade, topic);
+  vidSections = data.sections;
+  vidCurrent  = 0;
+  vidPlaying  = false;
+
+  // Populate section list
+  const box = document.getElementById('vid-sections');
+  box.innerHTML = '';
+  data.sections.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = `text-left px-4 py-3 rounded-lg border text-sm transition flex items-center gap-2 ${i===0?'border-purple-500 bg-purple-50 text-purple-700':'border-gray-100 hover:border-gray-200'}`;
+    btn.innerHTML = `<svg class="w-4 h-4 flex-shrink-0 ${i===0?'text-purple-500':'text-gray-300'}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg><span class="font-medium">${s.heading}</span>`;
+    btn.onclick = () => { stopSpeech(); setSection(i); if(vidPlaying) speakSection(i); };
+    btn.id = `vid-sec-btn-${i}`;
+    box.appendChild(btn);
+  });
+
+  // Build progress bar
+  const bar = document.getElementById('vid-progress-bar');
+  bar.innerHTML = data.sections.map((_,i) => `<div class="h-1 flex-1 ${i===0?'bg-purple-400':'bg-gray-200'}" id="vid-bar-${i}"></div>`).join('');
+
+  document.getElementById('vid-title-label').textContent = data.title;
+  document.getElementById('vid-duration-label').textContent = data.duration;
+  document.getElementById('vid-script-box').classList.remove('hidden');
+  document.getElementById('vid-placeholder').classList.add('hidden');
+  document.getElementById('vid-player').classList.remove('hidden');
+  setSection(0);
+});
+
+function setSection(i) {
+  vidCurrent = i;
+  const s = vidSections[i];
+  document.getElementById('vid-section-title').textContent = s.heading;
+  document.getElementById('vid-section-text').textContent  = s.narration;
+  document.getElementById('vid-counter').textContent = `${i+1} / ${vidSections.length}`;
+
+  // Update section buttons
+  vidSections.forEach((_,j) => {
+    const btn = document.getElementById(`vid-sec-btn-${j}`);
+    if (!btn) return;
+    btn.className = `text-left px-4 py-3 rounded-lg border text-sm transition flex items-center gap-2 ${j===i?'border-purple-500 bg-purple-50 text-purple-700':'border-gray-100 hover:border-gray-200'}`;
+    btn.querySelector('svg').className = `w-4 h-4 flex-shrink-0 ${j===i?'text-purple-500':'text-gray-300'}`;
+    const bar = document.getElementById(`vid-bar-${j}`);
+    if (bar) bar.className = `h-1 flex-1 ${j<i?'bg-purple-600':j===i?'bg-purple-400':'bg-gray-200'}`;
+  });
+}
+
+function speakSection(i) {
+  if (!document.getElementById('vid-speech').checked) { autoAdvance(i); return; }
+  stopSpeech();
+  const utterance = new SpeechSynthesisUtterance(vidSections[i].narration);
+  utterance.rate  = 0.9;
+  utterance.pitch = 1;
+  utterance.onend = () => {
+    if (!vidPlaying) return;
+    if (i + 1 < vidSections.length) { setSection(i+1); speakSection(i+1); }
+    else { vidPlaying = false; updatePlayIcon(); }
+  };
+  window.speechSynthesis.speak(utterance);
+}
+
+function autoAdvance(i) {
+  setTimeout(() => {
+    if (!vidPlaying) return;
+    if (i + 1 < vidSections.length) { setSection(i+1); autoAdvance(i+1); }
+    else { vidPlaying = false; updatePlayIcon(); }
+  }, 3000);
+}
+
+function stopSpeech() { if (typeof window !== 'undefined') window.speechSynthesis?.cancel(); }
+
+function vidPlayPause() {
+  if (!vidSections.length) return;
+  vidPlaying = !vidPlaying;
+  updatePlayIcon();
+  if (vidPlaying) speakSection(vidCurrent);
+  else stopSpeech();
+}
+
+function updatePlayIcon() {
+  const icon = document.getElementById('vid-play-icon');
+  icon.innerHTML = vidPlaying
+    ? '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/>'
+    : '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>';
+}
+
+function vidPrev() {
+  if (!vidSections.length || vidCurrent === 0) return;
+  stopSpeech();
+  setSection(vidCurrent - 1);
+  if (vidPlaying) speakSection(vidCurrent);
+}
+
+function vidNext() {
+  if (!vidSections.length || vidCurrent >= vidSections.length - 1) return;
+  stopSpeech();
+  setSection(vidCurrent + 1);
+  if (vidPlaying) speakSection(vidCurrent);
+}
+
+function downloadScript() {
+  if (!vidSections.length) return;
+  const topic   = document.getElementById('vid-topic').value;
+  const subject = document.getElementById('vid-subject').value;
+  const grade   = document.getElementById('vid-grade').value;
+  const lines = [
+    `# Introduction to ${topic}`,
+    `Grade: ${grade} | Subject: ${subject}`, '',
+    ...vidSections.flatMap((s,i) => [`## Section ${i+1}: ${s.heading}`, s.narration, ''])
+  ];
+  const a = document.createElement('a');
+  a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(lines.join('\n'));
+  a.download = topic.replace(/\s+/g,'_') + '_script.txt';
+  a.click();
+}
+</script>
+</body>
+</html>
