@@ -83,6 +83,24 @@
   <main class="max-w-3xl mx-auto px-6 py-12">
     <h1 class="text-3xl font-bold mb-2">Generate Infographic</h1>
     <p class="text-gray-500 mb-8">Fill in the details to create an AI-generated educational visual.</p>
+
+    <!-- Gemini API Key banner -->
+    <div id="gemini-banner" class="mb-6 bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex flex-col gap-3">
+      <div class="flex items-start gap-3">
+        <svg class="w-5 h-5 text-indigo-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <div>
+          <p class="text-sm font-semibold text-indigo-800">Add Gemini API key for smarter infographics</p>
+          <p class="text-xs text-indigo-600 mt-0.5">Gemini writes a detailed, topic-accurate prompt before generating. Free key at <a href="https://aistudio.google.com/app/apikey" target="_blank" class="underline">aistudio.google.com</a></p>
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <input id="gemini-key-input" type="password" placeholder="Paste your Gemini API key (AIza…)"
+          class="flex-1 border rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button onclick="saveGeminiKey()" class="bg-indigo-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-indigo-700 transition font-medium">Save</button>
+      </div>
+      <p id="gemini-key-status" class="text-xs text-green-600 hidden">✓ Gemini key saved — infographics will now be topic-accurate.</p>
+    </div>
+
     <form id="infographic-form" class="bg-white rounded-xl shadow p-8 flex flex-col gap-5">
       <div>
         <label class="block text-sm font-medium mb-1">Subject</label>
@@ -109,6 +127,7 @@
       <button type="submit" id="inf-btn" class="bg-indigo-600 text-white font-semibold py-3 rounded-lg hover:bg-indigo-700 transition">
         Generate Infographic
       </button>
+      <p id="inf-status" class="text-indigo-500 text-sm hidden"></p>
       <p id="inf-error" class="text-red-500 text-sm hidden"></p>
     </form>
 
@@ -118,7 +137,10 @@
     </div>
 
     <div id="inf-result" class="hidden mt-10">
-      <h2 class="text-xl font-semibold mb-4">Your Infographic</h2>
+      <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+        <h2 class="text-xl font-semibold">Your Infographic</h2>
+        <span id="inf-mode-badge" class="text-xs px-3 py-1 rounded-full font-medium bg-yellow-100 text-yellow-700"></span>
+      </div>
       <img id="inf-image" src="" alt="Generated infographic" class="rounded-xl shadow w-full" />
       <div class="flex gap-3 mt-4 flex-wrap">
         <a id="inf-download" href="#" target="_blank"
@@ -295,35 +317,106 @@ function showPage(name) {
   if(btn){ btn.classList.add('active'); btn.classList.remove('bg-gray-100','text-gray-700'); btn.classList.add('bg-indigo-600','text-white'); }
 }
 
+// ── GEMINI KEY ───────────────────────────────────────────────────
+function saveGeminiKey() {
+  const key = document.getElementById('gemini-key-input').value.trim();
+  if (!key) return;
+  localStorage.setItem('gemini_api_key', key);
+  document.getElementById('gemini-key-status').classList.remove('hidden');
+  document.getElementById('gemini-key-input').value = '';
+  setTimeout(() => document.getElementById('gemini-banner').classList.add('hidden'), 2000);
+}
+
+// On page load, hide banner if key already saved
+(function() {
+  if (localStorage.getItem('gemini_api_key')) {
+    document.getElementById('gemini-banner').classList.add('hidden');
+  }
+})();
+
+async function buildInfographicPrompt(subject, grade, topic) {
+  const apiKey = localStorage.getItem('gemini_api_key');
+  if (!apiKey) {
+    // Fallback prompt without Gemini
+    return `Educational infographic poster for ${grade} students about "${topic}" in ${subject}. Clean white background, colorful sections, bold title at top, labeled diagrams, icons, key facts listed, suitable for classroom display. Infographic layout style.`;
+  }
+
+  const systemPrompt = `You are an expert at writing image generation prompts for educational infographics.
+Given a subject, grade level, and topic, write a single detailed image generation prompt for Pollinations.ai that will produce a highly relevant, accurate, and visually clear educational infographic.
+
+Rules:
+- Mention specific visual elements relevant to the topic (e.g. for Photosynthesis: chloroplasts, sunlight arrows, glucose molecules)
+- Specify infographic layout: sections, labels, diagrams, icons
+- Keep it suitable for the grade level
+- End with: "infographic poster style, white background, colorful, educational, high detail"
+- Return ONLY the prompt text, nothing else, no quotes`;
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: `Subject: ${subject}\nGrade: ${grade}\nTopic: ${topic}\n\n${systemPrompt}` }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 300 }
+        })
+      }
+    );
+    const data = await res.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+    return text || `Educational infographic about ${topic} in ${subject} for ${grade} students. Infographic poster style, white background, colorful, educational, high detail`;
+  } catch {
+    return `Educational infographic about ${topic} in ${subject} for ${grade} students. Infographic poster style, white background, colorful, educational, high detail`;
+  }
+}
+
 // ── INFOGRAPHIC ──────────────────────────────────────────────────
-document.getElementById('infographic-form').addEventListener('submit', function(e) {
+document.getElementById('infographic-form').addEventListener('submit', async function(e) {
   e.preventDefault();
   const subject = document.getElementById('inf-subject').value;
   const grade   = document.getElementById('inf-grade').value;
   const topic   = document.getElementById('inf-topic').value;
   const btn     = document.getElementById('inf-btn');
+  const status  = document.getElementById('inf-status');
 
   btn.disabled = true; btn.textContent = 'Generating…';
   document.getElementById('inf-error').classList.add('hidden');
   document.getElementById('inf-result').classList.add('hidden');
   document.getElementById('inf-loading').classList.remove('hidden');
 
-  const prompt = encodeURIComponent(`Educational infographic for ${grade} students about ${topic} in ${subject}. Clean colorful labeled diagram with sections and icons.`);
-  const url = `https://image.pollinations.ai/prompt/${prompt}?width=1024&height=768&nologo=true&seed=${Date.now()}`;
+  const hasKey = !!localStorage.getItem('gemini_api_key');
+
+  // Step 1: Build prompt (Gemini if key exists, fallback otherwise)
+  if (hasKey) {
+    status.textContent = 'Step 1/2: Gemini is writing a detailed prompt…';
+    status.classList.remove('hidden');
+  }
+  const prompt = await buildInfographicPrompt(subject, grade, topic);
+
+  if (hasKey) {
+    status.textContent = 'Step 2/2: Generating infographic image…';
+  }
+
+  const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=768&nologo=true&seed=${Date.now()}`;
 
   const img = new Image();
   img.onload = function() {
     document.getElementById('inf-loading').classList.add('hidden');
+    status.classList.add('hidden');
     document.getElementById('inf-image').src = url;
     document.getElementById('inf-download').href = url;
+    // Show which mode was used
+    document.getElementById('inf-mode-badge').textContent = hasKey ? '✦ Gemini-enhanced prompt' : 'Basic prompt (add Gemini key for better results)';
+    document.getElementById('inf-mode-badge').className = `text-xs px-3 py-1 rounded-full font-medium ${hasKey ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}`;
     document.getElementById('inf-result').classList.remove('hidden');
     btn.disabled = false; btn.textContent = 'Generate Infographic';
   };
   img.onerror = function() {
     document.getElementById('inf-loading').classList.add('hidden');
-    const err = document.getElementById('inf-error');
-    err.textContent = 'Generation failed. Please try again.';
-    err.classList.remove('hidden');
+    status.classList.add('hidden');
+    document.getElementById('inf-error').textContent = 'Generation failed. Please try again.';
+    document.getElementById('inf-error').classList.remove('hidden');
     btn.disabled = false; btn.textContent = 'Generate Infographic';
   };
   img.src = url;
